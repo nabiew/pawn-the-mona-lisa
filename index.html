@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pawn the Mona Lisa</title>
+<meta name="claude:search" content="A short browser game about lending money against art. The player is a collateral manager at a made-up bank: six clients bring artworks, the player sets a haircut on each, then the market crashes and the loans are settled. Illustrated gallery counter in deep red and pink. Also: art collateral game, haircut simulator, art finance quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light;--wall:#7a1233;--deep:#560a22;--pink:#f9c9cf;--paper:#fff6f3;--ink:#2b0713;--blue:#2447d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:900px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{color:var(--paper);padding-block:16px 12px}
+header .wrap{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,38px)}
+#tally{font-weight:600;color:var(--pink)}
+.stage{position:relative;overflow:hidden;border-radius:14px 14px 0 0;background:#9a1d45}
+.stage svg{display:block;width:100%;height:auto}
+#say{position:absolute;right:3%;top:5%;width:42%;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:clamp(13px,2.2vw,17px);line-height:1.35}
+#say::after{content:"";position:absolute;right:26%;bottom:-12px;border:7px solid transparent;border-top-color:var(--paper);border-left-color:var(--paper)}
+@media(max-width:760px){.stage{overflow:visible}#scene{border-radius:14px 14px 0 0;overflow:hidden}#say{position:relative;inset:auto;width:auto;border-radius:0;background:var(--pink);padding:12px 16px;font-size:16px}#say::after{right:15%;bottom:100%;border:9px solid transparent;border-bottom-color:var(--pink)}}
+.desk{background:var(--paper);border-radius:0 0 14px 14px;padding:clamp(16px,3vw,28px);margin-bottom:20px}
+</style>
+<header><div class="wrap"><h1>Pawn the Mona Lisa</h1><p id="tally"></p></div></header>
+<main class="wrap">
+<div class="stage" id="stage"><div id="scene"></div><p id="say"></p></div>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+h2{font-size:clamp(23px,4vw,32px)}
+.by{color:#74404f}
+.val{font:400 clamp(26px,5vw,38px)/1.1 "Young Serif",Georgia,serif;margin-top:10px}
+.val small{font:600 14px Figtree,sans-serif;color:#74404f;display:block;margin-bottom:2px}
+.m{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px;margin-bottom:9px}
+.m i{height:10px;border-radius:5px;background:#f0d5d8;overflow:hidden;display:block}
+.m b{display:block;height:100%;background:var(--wall)}
+#tip{margin-top:12px;padding:10px 14px;background:var(--pink);border-radius:8px}
+.cut{margin-top:20px;border-top:2px solid var(--pink);padding-top:16px}
+.nums{display:flex;justify-content:space-between;gap:12px;align-items:end}
+.nums strong{font:400 clamp(26px,6vw,40px)/1 "Young Serif",Georgia,serif;display:block}
+.nums div:last-child{text-align:right}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:4px 0;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.boss{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin:16px 0}
+.boss svg{width:64px;height:64px;border-radius:50%;background:var(--pink)}
+.row{padding:14px 0;border-top:1px solid #ecc5ca}
+.row h3{font-size:18px;display:flex;justify-content:space-between;gap:12px}
+.row h3 span{white-space:nowrap}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px;margin-top:5px}
+.bar i{height:12px;display:block;min-width:2px;border-radius:3px;background:var(--wall)}
+.bar i.s{background:var(--blue)}
+.bar span:last-child{text-align:right}
+.row p{font-size:15px;margin-top:6px}
+.bad{color:#b3122f}.good{color:var(--blue)}
+.big{font:400 clamp(40px,10vw,68px)/1 "Young Serif",Georgia,serif;margin:10px 0}
+details{color:var(--paper);padding-bottom:28px}summary{cursor:pointer;min-height:44px;font-weight:600}
+details p{max-width:66ch;margin-bottom:10px}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr);gap:14px}.btns button{flex:1 1 auto}}
+</style>
+<section class="desk" id="desk" aria-live="polite"></section>
+<details><summary>How the maths works</summary>
+<p>The haircut is the slice of the valuation you refuse to lend against. A 40% haircut on a €10m piece means a €6m loan. You earn an 8% fee on every loan.</p>
+<p>In the crash, some clients stop paying and you sell their art. The price you get is the valuation, reduced by how hard that kind of art falls, then by the discount for selling fast, then by any nasty surprise in the paperwork. If the sale covers the loan and fee, you are fine. If not, the gap is yours.</p>
+<p>Every client, artwork, bank and number here is invented. The Mona Lisa is real, and is not for sale.</p></details>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), FEE=.08;
+const eur=m=>(m<0?'−':'')+'€'+(Math.abs(m)>=100?Math.abs(m).toFixed(0):Math.abs(m).toFixed(1))+'m';
+// drawings: each fills a 200x150 canvas
+const ART={
+invoice:`<rect width="200" height="150" fill="#c9b98f"/><path d="M0 0h62v96H0z" fill="#8fa9b5"/><path d="M8 8h46v80H8z" fill="#f3efcf"/><path d="M31 8v80M8 46h46" stroke="#66757c" stroke-width="4"/><path d="M62 30l138 80V0H62z" fill="#e2d5ab" opacity=".6"/><path d="M80 150c0-40 10-62 36-62s40 22 40 62z" fill="#2f5d9b"/><path d="M116 88c26 0 40 22 40 62h-22c0-30-4-48-18-62z" fill="#1f4274"/><circle cx="112" cy="62" r="20" fill="#eec7a0"/><path d="M92 60c0-34 46-34 44 6 0 10-4 14-6 18-2-22-14-28-38-24z" fill="#e8d9a4"/><path d="M103 64h5M101 74h8" stroke="#5a3726" stroke-width="2"/><path d="M64 92l30-7 7 30-30 7z" fill="#fffbe8"/><path d="M71 98l18-4M73 105l18-4" stroke="#86795a" stroke-width="2"/><path d="M75 114l18-4" stroke="#c02535" stroke-width="4"/><path d="M94 108l22-4 2 11-22 4z" fill="#eec7a0"/><path d="M0 128h84v22H0z" fill="#6d3e25"/>`,
+fridge:`<rect width="200" height="150" fill="#f4f1ec"/><path d="M0 122h200v28H0z" fill="#d3ccc3"/><path d="M66 134h92l12-8H70z" fill="#aaa39a"/><path d="M62 14h70v118H62z" fill="#fbfdfd" stroke="#8b9899" stroke-width="2"/><path d="M68 20h58v106H68z" fill="#bfe2ea"/><path d="M68 54h58M68 88h58" stroke="#7fa6b0" stroke-width="3"/><path d="M132 14l34 10v112l-34-4z" fill="#dfe7e7" stroke="#8b9899" stroke-width="2"/><path d="M78 53l18-16 18 16z" fill="#f2ce87"/><path d="M80 51h32l-4-4H84z" fill="#6da04c"/><path d="M96 40l12 10H84z" fill="#fff0ce"/><circle cx="97" cy="24" r="4" fill="#fff9c9"/>`,
+vase:`<rect width="200" height="150" fill="#e5b6a4"/><path d="M0 124h200v26H0z" fill="#8f4a3b"/><ellipse cx="108" cy="133" rx="46" ry="6" fill="#6d3328"/><path d="M84 14h32v22c0 10 26 20 26 50 0 24-14 36-20 48H78c-6-12-20-24-20-48 0-30 26-40 26-50z" fill="#f7fafc"/><path d="M116 36c0 10 26 20 26 50 0 24-14 36-20 48h-16c22-30 20-70 0-98z" fill="#d2dee9"/><path d="M84 20h32M80 128h40M61 72c26 12 52 12 78 0M61 100c26 12 52 12 78 0" stroke="#254db0" stroke-width="4" fill="none"/><path d="M76 90c6-14 16 10 24-2s16 8 24-4" stroke="#254db0" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M84 28C56 26 52 52 68 58" fill="none" stroke="#f7fafc" stroke-width="7"/><path d="M116 30l8 1M134 56l5 4" stroke="#8fa0ae" stroke-width="7"/><path d="M160 124c-4-20 4-28 12-28l3-9 6 8 7-5 1 13c6 6 2 18-3 21z" fill="#33272b"/><circle cx="178" cy="102" r="1.8" fill="#e9ec8a"/><circle cx="185" cy="102" r="1.8" fill="#e9ec8a"/>`,
+pigeon:`<rect width="200" height="150" fill="#ff9ec4"/><g shape-rendering="crispEdges"><path d="M80 30h40v10h10v30h10v20h20v20h-20v20H70v-10H60V80h10V40h10z" fill="#76819c"/><path d="M80 60h40v10H80z" fill="#45b58f"/><path d="M80 70h40v10H80z" fill="#a565c9"/><path d="M60 40h20v10H60z" fill="#f7b13c"/><path d="M80 40h20v10H80z" fill="#fff"/><path d="M80 40h10v10H80z" fill="#201c2c"/><path d="M80 50h10v20H80z" fill="#5cc7f7"/><path d="M100 90h40v20h-40z" fill="#525c77"/><path d="M80 130h10v10H80zM110 130h10v10h-10z" fill="#e8574d"/></g>`,
+consort:`<rect width="200" height="150" fill="#d9b873"/><path d="M0 0h22v150H0zM178 0h22v150h-22z" fill="#a47d3b"/><path d="M42 150c4-46 26-62 58-62s54 16 58 62z" fill="#c62a2f"/><path d="M100 88c32 0 54 16 58 62h-30c0-30-8-50-28-62z" fill="#98191f"/><path d="M84 90h32l-6 60H90z" fill="#264f86"/><path d="M90 106h20M90 124h20M90 142h20" stroke="#efc95a" stroke-width="4"/><circle cx="64" cy="126" r="9" fill="#efc95a"/><circle cx="136" cy="126" r="9" fill="#efc95a"/><ellipse cx="100" cy="66" rx="19" ry="24" fill="#f7e0c6"/><path d="M80 60c0-22 40-22 40 0-10-10-30-10-40 0z" fill="#1c161b"/><path d="M50 22h100v22H116l-6 8H90l-6-8H50z" fill="#1c161b"/><circle cx="100" cy="32" r="10" fill="#e4577a"/><circle cx="100" cy="32" r="4" fill="#efc95a"/><path d="M54 44v26M146 44v26" stroke="#efc95a" stroke-width="3" stroke-dasharray="4 3"/><path d="M88 65h8M105 65h8" stroke="#1c161b" stroke-width="2.4"/><path d="M86 58l9 2M115 56l-9 4" stroke="#1c161b" stroke-width="1.6"/><path d="M97 81h7" stroke="#c62a2f" stroke-width="4"/>`,
+mona:`<rect width="200" height="150" fill="#a9ae7c"/><path d="M0 74c30-30 48-8 70-26s60 10 80-10 36 6 50 4v108H0z" fill="#6f8468"/><path d="M0 100c30-14 50 8 60-4M150 88c20 10 30-8 50 0" stroke="#c9c48f" stroke-width="5" fill="none"/><path d="M46 150c2-40 26-54 54-54s52 14 54 54z" fill="#36301f"/><path d="M82 90h36c2 14-6 24-18 24s-20-10-18-24z" fill="#ddb176"/><path d="M70 62c0-54 62-54 62 0 0 22 2 34 8 44-16 4-22-4-24-20H86c-2 16-10 24-24 20 6-10 8-24 8-44z" fill="#2c2015"/><ellipse cx="101" cy="62" rx="20" ry="26" fill="#e8c287"/><path d="M88 58h9M105 58h9" stroke="#3a2614" stroke-width="2.6"/><path d="M101 60l-2 12h5" stroke="#b98a51" stroke-width="2" fill="none"/><path d="M93 78c5 4 11 3 16-2" stroke="#8f4931" stroke-width="2.4" fill="none"/><path d="M74 132c16-12 38-10 52 0-14 10-36 12-52 0z" fill="#ddb176"/><g transform="rotate(8 170 20)"><rect x="150" y="10" width="42" height="20" fill="#fff"/><path d="M155 17h32M155 23h20" stroke="#c02535" stroke-width="2.5"/></g>`};
+const person=(c)=>`<g transform="translate(560 150)"><path d="M-10 210c0-84 26-112 78-112s80 28 80 112z" fill="${c.coat}"/><path d="M68 98c52 0 80 28 80 112h-44c0-60-10-96-36-112z" fill="#000" opacity=".16"/><path d="M52 98h34l-17 34z" fill="${c.shirt}"/><path d="M56 78h26v26c-8 8-18 8-26 0z" fill="${c.skin}"/><ellipse cx="69" cy="52" rx="33" ry="38" fill="${c.skin}"/>${c.x}<circle cx="57" cy="52" r="3.5" fill="#241016"/><circle cx="83" cy="52" r="3.5" fill="#241016"/><path d="M58 70c7 ${c.mouth} 15 ${c.mouth} 22 0" stroke="#6b2430" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+const L=[
+{id:'invoice',t:'Woman Reading an Overdue Invoice',by:'Oil on canvas, Delft, about 1664. Attributed to Vermeer.',v:40,beta:.5,liq:.15,p:.3,hit:.3,walk:45,def:.6,m:[2,2,3],
+ say:'It has hung over Grandmother’s radiator since the war. Which war? Rude.',ok:'The pigments are right and the canvas is right. It really is a Vermeer.',no:'The blue paint was invented in 1935. This is a problem for a painting from 1664.',bad:'Reattributed to “somebody near Vermeer, emotionally”.',
+ c:{coat:'#35557a',shirt:'#fff',skin:'#f0c4a2',mouth:-5,x:'<path d="M32 52C24-6 114-6 106 52c-8-22-24-30-40-28-18 0-28 8-34 28z" fill="#e8e4df"/><path d="M40 98c18 14 40 14 58 0" stroke="#fff" stroke-width="7" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/>'}},
+{id:'fridge',t:'Untitled (Lunch)',by:'Working refrigerator, cheese sandwich, 2019. Edition of 1.',v:6,beta:1.1,liq:.3,p:.4,hit:.35,walk:60,def:.7,m:[4,4,2],
+ say:'It critiques consumption. Also it must stay plugged in, or it becomes a different work.',ok:'Original sandwich, sealed and signed by the artist. Disgusting, but authentic.',no:'The sandwich is a replacement. An intern ate the original in 2021.',bad:'The original sandwich had been eaten. The sandwich was the art.',
+ c:{coat:'#1d1b22',shirt:'#1d1b22',skin:'#c98f68',mouth:0,x:'<path d="M34 40c2-40 68-40 70 0z" fill="#e9e43d"/><g fill="none" stroke="#1d1b22" stroke-width="4"><circle cx="57" cy="52" r="11"/><circle cx="83" cy="52" r="11"/></g>'}},
+{id:'vase',t:'Blue and White Vase, One Handle',by:'Porcelain, Ming dynasty, 15th century.',v:12,beta:.6,liq:.2,p:.4,hit:.4,walk:50,def:.55,m:[2,3,3],
+ say:'There used to be two handles. There also used to be one cat. We don’t discuss it.',ok:'Genuine Ming, and only the handle is missing. The cat has been moved to another room.',no:'Under the lamp it is about 40% superglue.',bad:'Turned out to be 40% superglue by weight.',
+ c:{coat:'#c9762b',shirt:'#f8e6c9',skin:'#edbd97',mouth:7,x:'<path d="M30 60C16-10 122-10 108 60c4 20 0 34-4 40-4-30-6-52-16-64-16 2-34 2-42-4-8 14-8 40-12 68-6-10-8-24-4-40z" fill="#8d3b20"/>'}},
+{id:'pigeon',t:'Sad Pixel Pigeon #4071',by:'Digital file, 24 by 24 pixels, 2021.',v:3,beta:1.75,liq:.35,p:.4,hit:0,walk:75,def:.9,m:[5,5,4],
+ say:'You’re so early. The pigeon community is VERY strong right now, all nine of us.',ok:'The file exists and he owns it. That is the best thing I can say.',no:'The picture is hosted on his cousin’s laptop. The laptop is for sale.',bad:'The cousin sold the laptop that hosted the pigeon.',
+ c:{coat:'#5d3fc4',shirt:'#5d3fc4',skin:'#f3cbb0',mouth:9,x:'<path d="M28 44c0-54 82-54 82 0l14 4c0 6-4 8-12 8H34z" fill="#26c08b"/><path d="M36 98c20 18 46 18 66 0" stroke="#efe9ff" stroke-width="5" fill="none"/>'}},
+{id:'consort',t:'Portrait of a Consort Who Knows',by:'Ink and colour on silk, Qing court, 18th century.',v:18,beta:.4,liq:.25,p:.35,hit:.5,walk:50,def:.5,m:[2,3,4],
+ say:'She outlived two empresses and a poisoned soup. She will outlive your bank.',ok:'Export papers are in order, stamped, and older than your building.',no:'There is no export licence. You could only sell it in one country, quietly.',bad:'There was no export licence, so hardly anyone was allowed to buy it.',
+ c:{coat:'#0f6f6c',shirt:'#f4e2c4',skin:'#f1cda8',mouth:-3,x:'<path d="M34 50C26 0 112 0 104 50 92 28 46 28 34 50z" fill="#17131a"/><circle cx="69" cy="4" r="17" fill="#17131a"/><path d="M42 0l56 8" stroke="#e7b93f" stroke-width="5"/>'}},
+{id:'mona',t:'The Mona Lisa',by:'Oil on poplar panel. “Just the one, yes.”',v:800,beta:.2,liq:.1,p:1,hit:0,walk:99,def:1,m:[1,1,5],
+ say:'Any haircut is fine. ANY. Could we be quick? My van is on a double yellow.',ok:'',no:'I rang the Louvre. They said “one moment” and I can hear running.',bad:'Collected by six police officers and a very emotional curator.',
+ c:{coat:'#26262b',shirt:'#e9e9e9',skin:'#e9b993',mouth:4,x:'<path d="M32 34c4-44 70-44 74 0v8H32z" fill="#26262b"/><path d="M28 40h82" stroke="#26262b" stroke-width="8" stroke-linecap="round"/><path d="M50 65c8-9 14-3 19-1 5-2 11-8 19 1-8 6-30 6-38 0z" fill="#3a2417"/><path d="M108 58q9 12 0 17-9-5 0-17" fill="#7cc4e8"/>'}}];
+const CR=[{h:'Markets “having a little lie down”',s:.2,d:'Prices down 20%. Analysts call it healthy. Analysts have not checked on the pigeon.'},{h:'Billionaires discover they are millionaires',s:.35,d:'Prices down 35%. Three yachts are listed on a second-hand site as “lightly used”.'},{h:'Everything is worth half of everything',s:.5,d:'Prices down 50%. The auction house is now accepting vouchers.'}];
+const fresh=()=>({i:0,ph:'offer',h:30,calls:3,called:false,deals:[],cr:Math.floor(Math.random()*3),bad:L.map(l=>Math.random()<l.p),def:L.map(l=>Math.random()<l.def),note:''});
+let S=fresh();
+const boss=(t)=>`<div class="boss"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 64c0-18 10-24 24-24s24 6 24 24z" fill="#2b0713"/><path d="M27 41h10l-5 16z" fill="#fff"/><path d="M32 45l3 14h-6z" fill="#2447d8"/><circle cx="32" cy="27" r="15" fill="#f3b9a0"/><path d="M17 25c0-6 2-9 4-10v12zM47 25c0-6-2-9-4-10v12z" fill="#7b6a66"/><path d="M22 22l7 2M42 22l-7 2" stroke="#2b0713" stroke-width="2.5"/><circle cx="27" cy="27" r="1.7"/><circle cx="37" cy="27" r="1.7"/><path d="M26 36h12" stroke="#7c2430" stroke-width="2.5"/></svg><p><b>Geert, your boss</b><br>${t}</p></div>`;
+const scene=(l,fall)=>`<svg viewBox="0 0 760 360" role="img" aria-label="${l?l.t+' in a frame on the gallery wall':'A crashed market chart on the gallery wall'}"><rect width="760" height="360" fill="#9a1d45"/><path d="M190 0h100l120 300H60z" fill="#c23a62" opacity=".55"/><path d="M0 268h760v14H0z" fill="#560a22"/><path d="M212 0h56l-8 16h-40z" fill="#560a22"/><g ${fall?'transform="rotate(7 240 150)"':''}><rect x="98" y="38" width="292" height="230" fill="#560a22" opacity=".45"/><rect x="88" y="28" width="292" height="230" fill="#e0a93b"/><path d="M88 258h292V28l-14 14v202H102z" fill="#a96f1c"/><rect x="106" y="46" width="256" height="194" fill="#f6d98c"/><svg x="112" y="52" width="244" height="182" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${l?ART[l.id]:'<rect width="200" height="150" fill="#fff6f3"/><path d="M14 30l28 8 20-14 26 26 18-6 24 58 18-8 36 46" fill="none" stroke="#c4122f" stroke-width="7" stroke-linejoin="round"/>'}</svg></g>${l?person(l.c):''}<path d="M0 306h760v54H0z" fill="#d98a5a"/><path d="M0 306h760v10H0z" fill="#f3b27f"/><path d="M426 306c0-20 34-20 34 0z" fill="#e0a93b"/><circle cx="443" cy="289" r="4" fill="#a96f1c"/></svg>`;
+const settle=()=>{const s=CR[S.cr].s;return S.deals.map(d=>{const l=L[d.i];if(d.no)return{l,no:1,pl:0};const loan=l.v*(1-d.h/100),fee=loan*FEE,rec=Math.max(0,1-l.beta*s)*(1-l.liq)*(S.bad[d.i]?l.hit:1);if(!S.def[d.i])return{l,h:d.h,loan,fee,paid:1,pl:fee};const sale=l.v*rec;return{l,h:d.h,loan,fee,sale,rec,pl:Math.min(fee,sale-loan)}})};
+const meter=(n,v)=>`<div class="m"><span>${n}</span><i role="img" aria-label="${v} out of 5"><b style="width:${v*20}%"></b></i></div>`;
+function nums(){const l=L[S.i];$('hv').textContent=S.h+'%';$('lv').textContent=eur(l.v*(1-S.h/100));$('fv').textContent='Fee if they repay: '+eur(l.v*(1-S.h/100)*FEE)}
+function draw(focus){
+ const l=L[S.i],d=$('desk'),out=S.deals.filter(x=>!x.no).reduce((a,x)=>a+L[x.i].v*(1-x.h/100),0);
+ $('tally').textContent=S.ph==='result'?'Closed for business':S.ph==='crash'?eur(out)+' lent out':`Client ${S.i+1} of ${L.length}, ${eur(out)} lent out`;
+ const inDeal=['offer','counter','done'].includes(S.ph);
+ $('scene').innerHTML=scene(inDeal?l:null,!inDeal);$('say').hidden=!inDeal;
+ if(S.ph==='offer'){$('say').textContent=l.say;
+  d.innerHTML=`<div class="top"><div><h2 tabindex="-1">${l.t}</h2><p class="by">${l.by}</p><p class="val"><small>Valuation today</small>${eur(l.v)}</p></div><div>${meter('Price swings',l.m[0])}${meter('Hard to sell',l.m[1])}${meter('Odd paperwork',l.m[2])}<button id="exp" ${S.called||!S.calls?'disabled':''}>Ask an expert (${S.calls} left)</button></div></div><p id="tip" ${S.called?'':'hidden'}>${S.bad[S.i]?l.no:l.ok}</p>
+  <div class="cut"><div class="nums"><div><label for="hc">Your haircut</label><strong id="hv"></strong></div><div>You lend<strong id="lv"></strong></div></div><input type="range" id="hc" min="0" max="95" step="1" value="${S.h}"><p class="by" id="fv"></p><div class="btns"><button class="go" id="lend">Offer the loan</button><button id="ref">Show them the door</button></div></div>`;
+  nums();
+  $('hc').oninput=e=>{S.h=+e.target.value;nums()};
+  $('exp').onclick=()=>{S.calls--;S.called=true;draw()};
+  $('lend').onclick=()=>{if(S.h<=l.walk)deal();else if(S.h<=l.walk+15){S.ph='counter';draw(1)}else{S.deals.push({i:S.i,no:1});S.note='They laughed, took the art off the wall and left. '+S.h+'% was a bit much.';S.gone=1;S.ph='done';draw(1)}};
+  $('ref').onclick=refuse;
+ }
+ if(S.ph==='counter'){$('say').textContent=S.h+'%? Absolutely not. '+l.walk+'%, or I’m going across the road.';
+  d.innerHTML=`<h2 tabindex="-1">They want ${l.walk}%</h2><p>That means lending ${eur(l.v*(1-l.walk/100))} on a ${eur(l.v)} piece, not the ${eur(l.v*(1-S.h/100))} you offered.</p><div class="btns" style="margin-top:16px"><button class="go" id="yes">Fine, ${l.walk}%</button><button id="ref">Let them walk</button></div>`;
+  $('yes').onclick=()=>{S.h=l.walk;deal()};$('ref').onclick=refuse;
+ }
+ if(S.ph==='done'){const x=S.deals.at(-1);$('say').textContent=x.no?(l.id==='mona'?'You never saw me. You never saw her.':'My other bank has biscuits.'):(l.id==='mona'?'Pleasure. I was never here.':'Lovely. Mind the frame.');
+  const g=x.no?(l.id==='mona'?'You turned down €800m of collateral? …Fine. That one was probably wise.':'Another client gone. We do need SOME revenue, you know.'):l.id==='mona'?'THE Mona Lisa? In OUR vault? I’m telling everyone at padel.':x.h<20?x.h+'%? Generous! I love it. I will deny saying that.':x.h<40?x.h+'%. Sensible. I have already forgotten this meeting.':x.h+'%. Bit cautious? The client called you “the scary one”.';
+  d.innerHTML=`<h2 tabindex="-1">${x.no?'No deal':eur(l.v*(1-x.h/100))+' out the door'}</h2><p>${S.note}</p>${boss(g)}<button class="go" id="next">${S.i<L.length-1?'Next client':'Close up for the day'}</button>`;
+  $('next').onclick=()=>{S.note='';S.called=false;S.h=30;if(S.i<L.length-1){S.i++;S.ph='offer'}else S.ph='crash';draw(1)};
+ }
+ if(S.ph==='crash'){const c=CR[S.cr];d.innerHTML=`<h2 tabindex="-1">${c.h}</h2><p style="margin-top:8px">${c.d}</p>${boss('Quick question. What exactly is in our vault?')}<button class="go" id="liq">Sell what we can</button>`;$('liq').onclick=()=>{S.ph='result';draw(1)}}
+ if(S.ph==='result'){const R=settle(),pl=R.reduce((a,r)=>a+r.pl,0),mona=R.find(r=>r.l.id==='mona'&&!r.no),none=R.every(r=>r.no);
+  const [v,g]=mona?['Fired, and wanted for questioning','You lent money against THE MONA LISA. The police have asked me to keep you talking.']:none?['Fired for doing nothing','You refused everyone. Technically flawless. We made zero euros and the clients call us “the museum”.']:pl>=2.5?['Promoted','You made money in a crash. I told everyone it was my idea, but there is a bigger desk in it for you.']:pl>=0?['You keep your job','We survived. Nobody will thank you, which in collateral is the highest praise.']:pl>-5?['Moved to a role without clients','It’s a lateral move. You’ll be looking after the stapler inventory.']:['Fired','Security will help you with your plant. The plant is staying, actually. It’s collateral.'];
+  const mx=r=>Math.max(r.loan+r.fee,r.sale||0);
+  d.innerHTML=`<h2 tabindex="-1">${v}</h2><p class="big ${pl<0?'bad':'good'}">${pl>0?'+':''}${eur(pl)}</p>${boss(g)}${R.map(r=>`<div class="row"><h3>${r.l.t}<span class="${r.pl<-.05?'bad':'good'}">${r.no?'No deal':(r.pl>0?'+':'')+eur(r.pl)}</span></h3>${r.no?`<p>${r.l.id==='mona'?'Excellent instincts. It was stolen.':'Nothing lent, nothing lost, nothing earned.'}</p>`:r.paid?`<p>You took a ${r.h}% haircut. The client paid back every cent, with the fee.</p>`:`<div class="bar"><span>Owed</span><div><i style="width:${(r.loan+r.fee)/mx(r)*100}%"></i></div><span>${eur(r.loan+r.fee)}</span></div><div class="bar"><span>Sold for</span><div><i class="s" style="width:${r.sale/mx(r)*100}%"></i></div><span>${eur(r.sale)}</span></div><p>The client stopped paying. ${S.bad[L.indexOf(r.l)]?r.l.bad+' ':''}${r.rec<=0?'No haircut could have saved this one.':`Your haircut was ${r.h}%. You needed about ${Math.max(0,Math.ceil((1-r.rec/(1+FEE))*100))}% to be fully covered.`}</p>`}</div>`).join('')}<div class="btns" style="margin-top:16px"><button class="go" id="again">Play again</button></div>`;
+  $('again').onclick=()=>{S=fresh();draw(1)};
+ }
+ if(focus){d.querySelector('h2').focus({preventScroll:true});scrollTo({top:0})}
+}
+function deal(){S.deals.push({i:S.i,h:S.h});S.note='Signed at a '+S.h+'% haircut. The art goes in the vault.';S.ph='done';draw(1)}
+function refuse(){S.deals.push({i:S.i,no:1});S.note='You showed them the door. They took the art and one of your pens.';S.ph='done';draw(1)}
+const hot=window.claude?.hot;
+hot?.snapshot(()=>S);
+const start=d=>{if(d&&d.ph&&Array.isArray(d.deals))S=d;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
